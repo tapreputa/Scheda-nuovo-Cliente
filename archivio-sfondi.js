@@ -12,7 +12,7 @@
     ['Centri estetici','Sfondocentroestetico.jpg'],
     ['Detersivi e casalinghi','Sfondodetersivi.jpg'],
     ['Carrelli elevatori','Sfondocarrellielevatori.webp'],
-    ['Autodemolizioni','Sfondoautodemolizioni.svg'],
+    ['Autodemolizioni','https://upload.wikimedia.org/wikipedia/commons/1/17/Car_breaking_plant_in_Limassol_Cyprus.jpg'],
     ['Dentista','Sfondodentista.svg'],
     ['Enoteca','Sfondoenoteca.png'],
     ['Farmacie','Sfondofarmacia.jpg'],

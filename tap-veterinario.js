@@ -3,7 +3,7 @@
 
   if ((location.pathname.split('/').pop() || '') !== 'personalizza.html') return;
 
-  const BUILD_ID = '20261207-autodemolizioni1';
+  const BUILD_ID = '20261207-autodemolizioni-photo1';
 
   function syncAuthenticatedOperator() {
     const select = document.getElementById('operatorSelect');
@@ -52,7 +52,7 @@
     laboratorioanalisi: 'Sfondolaboratorioanalisi.svg',
     dentista: 'Sfondodentista.svg',
     carrellielevatori: 'Sfondocarrellielevatori.webp',
-    autodemolizioni: 'Sfondoautodemolizioni.svg',
+    autodemolizioni: 'https://upload.wikimedia.org/wikipedia/commons/1/17/Car_breaking_plant_in_Limassol_Cyprus.jpg',
     gelateria: 'Sfondogelateria.jpg',
     hamburgeria: 'Sfondohamburgeria.png',
     ottica: 'Sfondoottica.png',
