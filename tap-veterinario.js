@@ -52,7 +52,7 @@
     laboratorioanalisi: 'Sfondolaboratorioanalisi.svg',
     dentista: 'Sfondodentista.svg',
     carrellielevatori: 'Sfondocarrellielevatori.webp',
-    autodemolizioni: 'https://upload.wikimedia.org/wikipedia/commons/1/17/Car_breaking_plant_in_Limassol_Cyprus.jpg',
+    autodemolizioni: 'Sfondoautodemolizioni.webp',
     gelateria: 'Sfondogelateria.jpg',
     hamburgeria: 'Sfondohamburgeria.png',
     ottica: 'Sfondoottica.png',
