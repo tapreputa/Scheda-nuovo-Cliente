@@ -24,7 +24,7 @@ jobs:
           python3 - <<'PY'
           from pathlib import Path
           b=Path("Sfondoautodemolizioni.png").read_bytes()
-          assert b[:8] == b"\\x89PNG\\r\\n\\x1a\\n", "Not PNG"
+          assert b[:8] == bytes([137,80,78,71,13,10,26,10]), "Not PNG"
           print("Photo verified:", len(b), "bytes")
           PY
       - name: Collega immagine definitiva nelle pagine
