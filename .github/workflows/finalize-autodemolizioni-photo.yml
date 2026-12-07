@@ -1,0 +1,56 @@
+name: Finalizza sfondo fotografico Autodemolizioni
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/finalize-autodemolizioni-photo.yml'
+
+permissions:
+  contents: write
+
+jobs:
+  publish-photo:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Scarica immagine fotografica approvata
+        run: |
+          curl --fail --location --retry 3 --max-time 120 \
+            'https://rqzgdgdoulgjwlxtdxhi.supabase.co/functions/v1/tapreputa-cache-autodemolizioni' \
+            --output Sfondoautodemolizioni.png
+          file Sfondoautodemolizioni.png
+          test "$(wc -c < Sfondoautodemolizioni.png)" -gt 100000
+          python3 - <<'PY'
+          from pathlib import Path
+          b=Path("Sfondoautodemolizioni.png").read_bytes()
+          assert b[:8] == b"\\x89PNG\\r\\n\\x1a\\n", "Not PNG"
+          print("Photo verified:", len(b), "bytes")
+          PY
+      - name: Collega immagine definitiva nelle pagine
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          files=['tap-categories.js','archivio-sfondi.js','tap-veterinario.js','personalizza.html','cliente.html','demo.html']
+          old='https://upload.wikimedia.org/wikipedia/commons/1/17/Car_breaking_plant_in_Limassol_Cyprus.jpg'
+          for fname in files:
+              path=Path(fname)
+              s=path.read_text()
+              assert old in s, f'Expected old image reference in {fname}'
+              s=s.replace(old, 'Sfondoautodemolizioni.png')
+              path.write_text(s)
+              print(fname, 'updated')
+          for fname in ['tap-auth.js','personalizza.html','clienti.html','index.html','potenziali.html']:
+              p=Path(fname)
+              if not p.exists(): continue
+              s=p.read_text()
+              if '20261207-autodemolizioni-photo1' in s:
+                  p.write_text(s.replace('20261207-autodemolizioni-photo1','20261207-autodemolizioni-photo-final'))
+          PY
+      - name: Pubblica senza toccare le altre categorie
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add Sfondoautodemolizioni.png tap-categories.js archivio-sfondi.js tap-veterinario.js personalizza.html cliente.html demo.html tap-auth.js clienti.html index.html potenziali.html
+          git diff --cached --quiet || git commit -m "Usa foto autodemolizioni originale e permanente"
+          git push
