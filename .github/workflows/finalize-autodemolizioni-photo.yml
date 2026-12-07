@@ -18,13 +18,13 @@ jobs:
         run: |
           curl --fail --location --retry 3 --max-time 120 \
             'https://rqzgdgdoulgjwlxtdxhi.supabase.co/functions/v1/tapreputa-cache-autodemolizioni' \
-            --output Sfondoautodemolizioni.png
-          file Sfondoautodemolizioni.png
-          test "$(wc -c < Sfondoautodemolizioni.png)" -gt 100000
+            --output Sfondoautodemolizioni.webp
+          file Sfondoautodemolizioni.webp
+          test "$(wc -c < Sfondoautodemolizioni.webp)" -gt 100000
           python3 - <<'PY'
           from pathlib import Path
-          b=Path("Sfondoautodemolizioni.png").read_bytes()
-          assert b[:8] == bytes([137,80,78,71,13,10,26,10]), "Not PNG"
+          b=Path("Sfondoautodemolizioni.webp").read_bytes()
+          assert b[:4] == b"RIFF" and b[8:12] == b"WEBP", "Not WEBP"
           print("Photo verified:", len(b), "bytes")
           PY
       - name: Collega immagine definitiva nelle pagine
@@ -37,7 +37,7 @@ jobs:
               path=Path(fname)
               s=path.read_text()
               assert old in s, f'Expected old image reference in {fname}'
-              s=s.replace(old, 'Sfondoautodemolizioni.png')
+              s=s.replace(old, 'Sfondoautodemolizioni.webp')
               path.write_text(s)
               print(fname, 'updated')
           for fname in ['tap-auth.js','personalizza.html','clienti.html','index.html','potenziali.html']:
@@ -51,6 +51,6 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add Sfondoautodemolizioni.png tap-categories.js archivio-sfondi.js tap-veterinario.js personalizza.html cliente.html demo.html tap-auth.js clienti.html index.html potenziali.html
+          git add Sfondoautodemolizioni.webp tap-categories.js archivio-sfondi.js tap-veterinario.js personalizza.html cliente.html demo.html tap-auth.js clienti.html index.html potenziali.html
           git diff --cached --quiet || git commit -m "Usa foto autodemolizioni originale e permanente"
           git push
