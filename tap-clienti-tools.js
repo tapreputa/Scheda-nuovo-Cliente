@@ -33,6 +33,7 @@
     ['fumetti','Fumetti/Giochi'],
     ['laboratorioanalisi','Laboratorio analisi cliniche'],
     ['carrellielevatori','Carrelli elevatori'],
+    ['autodemolizioni','Autodemolizioni'],
     ['dentista','Dentista'],
     ['gelateria','Gelaterie'],
     ['gioielleria','Gioielleria'],

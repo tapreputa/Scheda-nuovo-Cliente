@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1536" viewBox="0 0 1024 1536">
+<title>Centro Autodemolizioni e Recupero Ricambi</title>
+<defs>
+<linearGradient id="sky" x2="0" y2="1"><stop stop-color="#b4d2e0"/><stop offset="1" stop-color="#d5ddc8"/></linearGradient>
+<linearGradient id="roof" x2=".2" y2="1"><stop stop-color="#23323d"/><stop offset=".6" stop-color="#516675"/><stop offset="1" stop-color="#1b2c38"/></linearGradient>
+<linearGradient id="wall" x2="1" y2=".5"><stop stop-color="#394e5c"/><stop offset=".5" stop-color="#95a7ac"/><stop offset="1" stop-color="#334654"/></linearGradient>
+<linearGradient id="metal" x2="0" y2="1"><stop stop-color="#dde0da"/><stop offset=".28" stop-color="#8798a0"/><stop offset=".8" stop-color="#516473"/><stop offset="1" stop-color="#253642"/></linearGradient>
+<linearGradient id="orange" x2="0" y2="1"><stop stop-color="#f9ca80"/><stop offset=".6" stop-color="#e38837"/><stop offset="1" stop-color="#a3592f"/></linearGradient>
+<linearGradient id="ground" x2="0" y2="1"><stop stop-color="#a7b2b2"/><stop offset="1" stop-color="#293b48"/></linearGradient>
+<radialGradient id="vignette"><stop offset=".35" stop-color="#17222c" stop-opacity="0"/><stop offset="1" stop-color="#071620" stop-opacity=".73"/></radialGradient>
+<filter id="grain"><feTurbulence baseFrequency=".17" numOctaves="3" seed="12"/><feColorMatrix type="saturate" values="0"/><feComponentTransfer><feFuncA type="linear" slope=".055"/></feComponentTransfer></filter>
+<g id="wheel"><circle r="49" fill="#141e26" stroke="#293c46" stroke-width="8"/><circle r="30" fill="#a5a9a7" stroke="#3b5565" stroke-width="5"/><path d="M-25 0H25M0-25V25M-18-18L18 18M-18 18L18-18" stroke="#e1dfd4" stroke-width="5"/><circle r="9" fill="#26353e"/></g>
+<g id="car"><path d="M0 70 28 31Q59 7 125 11L218 0Q283 13 328 68L363 84 380 155H0Z" fill="url(#metal)" stroke="#21333e" stroke-width="7"/><path d="M70 45Q102 27 151 25H212L253 73H43Z" fill="#608b9e" stroke="#d0dbd9" stroke-width="4"/><path d="M0 119H380" stroke="#2b3b44" stroke-width="11"/><use href="#wheel" x="77" y="156"/><use href="#wheel" x="301" y="156"/><rect x="3" y="95" width="40" height="19" rx="8" fill="#eacb8d"/><rect x="333" y="95" width="39" height="19" rx="6" fill="#ad514a"/></g>
+<g id="shelf"><path d="M4 0V500M228 0V500" stroke="#23506b" stroke-width="19"/><path d="M-7 99H239M-7 214H239M-7 331H239M-7 451H239" stroke="#d98132" stroke-width="18"/><path d="M-7 89H239M-7 205H239M-7 323H239M-7 443H239" stroke="#eeb274" stroke-width="4"/></g>
+</defs>
+<rect width="1024" height="1536" fill="#2c3f4b"/>
+<path d="M0 382 512 80 1024 382V1050H0Z" fill="url(#wall)"/>
+<path d="M0 410 512 58 1024 410V0H0Z" fill="url(#roof)"/>
+<g stroke="#b3c0c2" stroke-width="11" opacity=".8"><path d="M0 377 512 81 1024 377M0 215 512 63 1024 215M0 99 512 50 1024 99"/><path d="M90 0 215 293M250 0 359 221M770 0 669 221M935 0 809 293"/></g>
+<path d="M174 472H858V1031H174Z" fill="#314958" stroke="#b1bab7" stroke-width="22"/>
+<path d="M192 483H838V1017H192Z" fill="url(#sky)"/>
+<path d="M192 863 340 805 430 850 565 771 682 833 838 785V1017H192Z" fill="#617b74" opacity=".75"/>
+<g transform="translate(207 780) scale(.43)"><use href="#car"/><use href="#car" x="390" y="-35"/><use href="#car" x="222" y="-205"/></g>
+<path d="M0 886H1024V1536H0Z" fill="url(#ground)"/>
+<path d="M190 1018 0 1536H1024L838 1018Z" fill="#ced4c6" opacity=".15"/>
+<g stroke="#cdd4ce" opacity=".25" stroke-width="7"><path d="M470 1018 240 1536M555 1018 821 1536M0 1318H1024"/></g>
+<g transform="translate(-49 380) scale(1.37)"><use href="#shelf"/></g>
+<g transform="translate(757 423) scale(1.18)"><use href="#shelf"/></g>
+<g transform="translate(565 511) scale(1.24)"><use href="#car"/></g>
+<g transform="translate(746 812) scale(.75)"><use href="#car"/></g>
+<g opacity=".95"><use href="#wheel" x="47" y="612"/><use href="#wheel" x="154" y="610"/><use href="#wheel" x="49" y="755"/><use href="#wheel" x="156" y="750"/><use href="#wheel" x="904" y="672"/><use href="#wheel" x="1008" y="666"/></g>
+<g transform="translate(59 1143)" stroke="#1b313e" stroke-width="12"><rect x="0" y="54" width="262" height="147" rx="17" fill="url(#metal)"/><path d="M47 54V200M96 54V200M144 54V200M196 54V200" stroke="#344754"/><circle cx="61" cy="51" r="32" fill="#85949c"/><circle cx="203" cy="51" r="30" fill="#85949c"/></g>
+<g transform="translate(725 1250)"><use href="#wheel" x="30" y="92"/><use href="#wheel" x="130" y="166"/><use href="#wheel" x="236" y="84"/><path d="M-5 159H260" stroke="#b8753d" stroke-width="28"/></g>
+<path d="M778 478 929 379 992 403 827 498Z" fill="url(#orange)" stroke="#795342" stroke-width="11"/>
+<path d="M921 393V308L858 283" stroke="#d68c3a" stroke-width="27" fill="none"/>
+<g opacity=".16" fill="#fff3c9"><path d="M183 890 0 1392H68L290 890Z"/><path d="M840 890 1024 1392H976L730 890Z"/></g>
+<rect width="1024" height="1536" fill="url(#vignette)"/>
+<rect width="1024" height="1536" fill="#ffffff" filter="url(#grain)" opacity=".32"/>
+</svg>

@@ -3,7 +3,7 @@
 
   if ((location.pathname.split('/').pop() || '') !== 'personalizza.html') return;
 
-  const BUILD_ID = '20261109-carrellielevatori1';
+  const BUILD_ID = '20261207-autodemolizioni1';
 
   function syncAuthenticatedOperator() {
     const select = document.getElementById('operatorSelect');
@@ -52,6 +52,7 @@
     laboratorioanalisi: 'Sfondolaboratorioanalisi.svg',
     dentista: 'Sfondodentista.svg',
     carrellielevatori: 'Sfondocarrellielevatori.webp',
+    autodemolizioni: 'Sfondoautodemolizioni.svg',
     gelateria: 'Sfondogelateria.jpg',
     hamburgeria: 'Sfondohamburgeria.png',
     ottica: 'Sfondoottica.png',

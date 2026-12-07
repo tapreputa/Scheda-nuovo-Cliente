@@ -536,7 +536,7 @@
   function loadVeterinarioSupport() {
     if (PAGE_NAME !== 'personalizza.html' || document.querySelector('script[data-tap-veterinario]')) return;
     const script = document.createElement('script');
-    script.src = 'tap-veterinario.js?v=20261109-carrellielevatori1';
+    script.src = 'tap-veterinario.js?v=20261207-autodemolizioni1';
     script.dataset.tapVeterinario = '1';
     document.body.appendChild(script);
   }
@@ -549,7 +549,7 @@
     const src = modules[PAGE_NAME];
     if (!src || document.querySelector(`script[data-tap-page-tools="${src}"]`)) return;
     const script = document.createElement('script');
-    script.src = src + '?v=20261109-carrellielevatori1';
+    script.src = src + '?v=20261207-autodemolizioni1';
     script.dataset.tapPageTools = src;
     document.body.appendChild(script);
   }
