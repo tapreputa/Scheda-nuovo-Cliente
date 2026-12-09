@@ -257,7 +257,10 @@
   function output(){return transform(sourceHtml);}
   function render(){
     if(!frame || !sourceHtml) return;
-    ready=false;frame.srcdoc=output();persist();
+    // Capture editable baselines from the complete (rehydrated) composition first.
+    // Otherwise an already-removed item has no baseline after reopening and
+    // its Ripristina button cannot be used.
+    ready=false;frame.srcdoc=needsBaseline?sourceHtml:output();persist();
   }
   function change(){editing=true;invalidate();syncControls();render();}
   function commit(){
