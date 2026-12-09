@@ -25,10 +25,8 @@ jobs:
           (async()=>{
             const browser=await chromium.launch({headless:true});
             const page=await browser.newPage({viewport:{width:360,height:780}});
-            await page.goto('about:blank');
-            await page.route('**/*',route=>route.abort());
-            // Use an isolated page URL matching the editor filename.
-            await page.goto('file://' + process.cwd() + '/personalizza.html').catch(()=>{});
+            fs.writeFileSync('/tmp/tap-test/personalizza.html','<!doctype html><html><body></body></html>');
+            await page.goto('file:///tmp/tap-test/personalizza.html');
             await page.evaluate(()=>{
               document.body.innerHTML='<select id="activityType"><option value="autodemolizioni" selected>Autodemolizioni</option></select><button id="previewBtn"></button><button id="generateBtn"></button><div id="msg"></div><input id="logoFile" type="file">';
               window.openInlinePreview=(html)=>{window.__lastPreviewHtml=html;};
