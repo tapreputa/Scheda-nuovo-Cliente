@@ -619,7 +619,13 @@
     try{
       const state=JSON.parse(doc.documentElement.dataset.tapManualSettings||'{}');
       if(state.logo){settings={...defaults,...state.logo};importedLogoState=true;}
-      if(state.elements && typeof state.elements==='object') elements=JSON.parse(JSON.stringify(state.elements));
+      // Saved HTML is the styling authority. Import only removal flags:
+      // re-applying older position/font patches would move approved elements.
+      if(state.elements && typeof state.elements==='object'){
+        for(const [id,value] of Object.entries(state.elements)){
+          if(Object.prototype.hasOwnProperty.call(definitions,id) && id!=='logo' && value?.removed===true) elements[id]={removed:true};
+        }
+      }
     }catch{}
     try{const viewport=JSON.parse(doc.documentElement.dataset.tapManualViewport||'null');if(viewport?.width>=200 && viewport?.height>=200) referenceViewport=viewport;}catch{}
     if(!referenceViewport) referenceViewport={width:Math.max(200,Math.min(480,document.documentElement.clientWidth)),height:Math.max(568,Math.min(900,innerHeight))};
