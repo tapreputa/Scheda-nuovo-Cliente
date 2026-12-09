@@ -244,6 +244,10 @@
       if(patch.text!==undefined) replaceText(node,id,patch.text);
       doc.body.appendChild(node);
     }
+    // After restoration, discard obsolete backups from the published HTML.
+    doc.querySelectorAll('template[data-tap-removed-element]').forEach(template=>{
+      if(!isRemoved(template.dataset.tapRemovedElement)) template.remove();
+    });
     doc.documentElement.dataset.tapManualLogo='v2';
     doc.documentElement.dataset.tapPageEditor='v1';
     doc.documentElement.dataset.tapManualSettings=JSON.stringify({logo:settings,elements});
