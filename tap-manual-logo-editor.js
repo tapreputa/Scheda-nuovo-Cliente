@@ -81,6 +81,47 @@
     } else target.textContent=value;
     if(id==='button') node.setAttribute('aria-label',value);
   }
+
+  // Removed components leave no active node in published HTML. The inert
+  // template keeps their original markup for an explicit later restoration.
+  function isRemoved(id){
+    return id==='logo' ? settings.removed===true : elements[id]?.removed===true;
+  }
+  function rehydrateRemovedHtml(html){
+    const doc=new DOMParser().parseFromString(html,'text/html');
+    doc.querySelectorAll('template[data-tap-removed-element]').forEach(template=>{
+      const id=template.dataset.tapRemovedElement;
+      if(!Object.prototype.hasOwnProperty.call(definitions,id)) return;
+      if(doc.querySelector('[data-tap-page-element="'+id+'"]')) return;
+      const original=template.content.firstElementChild?.cloneNode(true);
+      if(!original) return;
+      original.dataset.tapPageElement=id;
+      doc.body.appendChild(original);
+    });
+    return '<!doctype html>\n'+doc.documentElement.outerHTML;
+  }
+  function removeFromPublishedPage(doc,id,node){
+    let backup=doc.querySelector('template[data-tap-removed-element="'+id+'"]');
+    if(!backup && node){
+      backup=doc.createElement('template');
+      backup.dataset.tapRemovedElement=id;
+      const original=node.cloneNode(true);
+      original.removeAttribute('data-tap-selected');
+      backup.content.appendChild(original);
+      doc.body.appendChild(backup);
+    }
+    node?.remove();
+    doc.querySelectorAll('[data-tap-page-slot="'+id+'"]').forEach(slot=>slot.remove());
+    if(id==='logo') doc.querySelectorAll('[data-tap-manual-slot]').forEach(slot=>slot.remove());
+  }
+  function setElementRemoved(id,removed){
+    if(!ready || !baselines[id]) return;
+    if(id==='logo'){
+      logoDirty=true;
+      settings={...settings,removed};
+    }else elements[id]={...elements[id],removed};
+    change();
+  }
   function transform(html){
     if(!enabled()) return html;
     const doc=new DOMParser().parseFromString(html,'text/html');
@@ -127,11 +168,16 @@
     }
     if(logo && !window.tapLogoSkipped) logo.dataset.tapPageElement='logo';
     if(window.tapLogoSkipped) doc.querySelectorAll('#tapManualLogo,img.logo,img#logo,[data-tap-manual-slot]').forEach(n=>n.remove());
+    if(isRemoved('logo')) removeFromPublishedPage(doc,'logo',doc.querySelector('[data-tap-page-element="logo"]'));
     for(const [id,definition] of Object.entries(definitions)){
       if(id==='logo') continue;
       const node=doc.querySelector('[data-tap-page-element="'+id+'"]')||doc.querySelector(definition.selector);
       if(!node) continue;
       node.dataset.tapPageElement=id;
+      if(isRemoved(id)){
+        removeFromPublishedPage(doc,id,node);
+        continue;
+      }
       const patch=elements[id],base=baselines[id];
       if(opening || !base || !patch || !Object.keys(patch).length) continue;
       const messageValue={...base,...patch};
@@ -264,13 +310,13 @@
   }
   function nudge(dx,dy){
     if(!ready) return;
-    const node=nodeFor(selected);if(!node) return;
+    const node=nodeFor(selected);if(!node || isRemoved(selected)) return;
     const r=rectFor(node,selected);
     moveTo(selected,r.left+dx*referenceViewport.width/100,r.top+dy*referenceViewport.height/100,r.width,r.height);
     change();
   }
   function select(id){
-    if(!nodeFor(id)) return;
+    if(!baselines[id]) return;
     if(selected!==id) toolbar.scrollTop=0;
     selected=id;
     if(toolbar.dataset.preview==='true'){editing=true;invalidate();toolbar.dataset.preview='false';}
@@ -279,7 +325,7 @@
   function markSelection(){
     const doc=frame?.contentDocument;if(!doc) return;
     doc.querySelectorAll('[data-tap-selected]').forEach(n=>n.removeAttribute('data-tap-selected'));
-    if(editing) nodeFor(selected)?.setAttribute('data-tap-selected','');
+    if(editing && !isRemoved(selected)) nodeFor(selected)?.setAttribute('data-tap-selected','');
   }
   function toHex(color,fallback='#ffffff'){
     const parts=String(color).match(/[\d.]+/g);
@@ -311,7 +357,7 @@
   }
   function warnings(){
     const output=toolbar?.querySelector('[data-warning]');if(!output) return;
-    const boxes=Object.keys(definitions).map(id=>({id,node:nodeFor(id)})).filter(v=>v.node && !v.node.hidden).map(v=>({...v,r:rectFor(v.node,v.id)})).filter(v=>v.r.width && v.r.height);
+    const boxes=Object.keys(definitions).filter(id=>!isRemoved(id)).map(id=>({id,node:nodeFor(id)})).filter(v=>v.node && !v.node.hidden).map(v=>({...v,r:rectFor(v.node,v.id)})).filter(v=>v.r.width && v.r.height);
     const problems=[];
     for(const {id,r} of boxes){
       if(r.left<-.5 || r.top<-.5 || r.right>referenceViewport.width+.5 || r.bottom>referenceViewport.height+.5) problems.push(definitions[id].label+' fuori dalla pagina');
@@ -340,6 +386,11 @@
         '#tapManualControls button{margin:0;width:auto;min-width:0;min-height:32px;height:auto;padding:5px 7px;border:1px solid #a8c9bf;border-radius:7px;background:#fff;color:#123d34;font:700 12px/1.2 Arial,Helvetica,sans-serif;cursor:pointer;touch-action:manipulation;white-space:nowrap}',
         '#tapManualControls button:focus-visible{outline:3px solid #157861;outline-offset:1px}#tapManualControls button[aria-pressed=true]{background:#096b59;color:#fff;border-color:#096b59}',
         '#tapManualControls [data-select-row]{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;overflow:visible;padding:1px}#tapManualControls [data-select-row] button{width:100%;min-height:36px;font-size:11px;white-space:normal;line-height:1.15}',
+        '#tapManualControls [data-select-row] button[data-removed=true]{text-decoration:line-through;opacity:.72}',
+        '#tapManualControls [data-element-actions]{display:grid;grid-template-columns:1fr 1fr;gap:6px;align-items:center}',
+        '#tapManualControls [data-element-actions] button{white-space:normal;min-height:36px}',
+        '#tapManualControls [data-remove-element]{color:#a12727;border-color:#d6a5a5;background:#fff3f3}',
+        '#tapManualControls [data-restore-element]{color:#096b59;border-color:#69b9a2;background:#e4faf2}',
         '#tapManualControls [data-range-row]{display:grid;grid-template-columns:68px 1fr 38px;gap:6px;align-items:center;min-height:24px}',
         '#tapManualControls input[type=range]{width:100%;height:24px;margin:0;min-width:0;accent-color:#00866d}',
         '#tapManualControls [data-surface-row]{display:grid;grid-template-columns:68px repeat(3,1fr);gap:5px;align-items:center}',
@@ -361,6 +412,7 @@
       const range=(name,label,min,max)=>'<div data-edit-only data-range-row data-row="'+name+'"><label for="tapPage-'+name+'">'+label+'</label><input id="tapPage-'+name+'" data-control="'+name+'" type="range" min="'+min+'" max="'+max+'" step="1"><output data-output="'+name+'"></output></div>';
       toolbar.innerHTML='<strong data-preview-heading>Anteprima salvata ✓</strong>'+
         '<div data-edit-only data-select-row>'+Object.entries(definitions).map(([id,d])=>'<button type="button" data-select="'+id+'">'+(id==='button'?'Pulsante':id==='message'?'Testo':id==='credit'?'Powered by':d.label)+'</button>').join('')+'</div>'+
+        '<div data-edit-only data-element-actions><button type="button" data-remove-element>Rimuovi elemento</button><button type="button" data-restore-element hidden>Ripristina elemento</button><span data-element-state role="status"></span></div>'+
         '<label data-edit-only data-text-row><span data-text-label>Testo</span><textarea data-text aria-label="Testo elemento selezionato" rows="2" maxlength="4000"></textarea></label>'+
         range('width','Larghezza',10,95)+range('fontSize','Dimensione',10,72)+range('height','Altezza',32,120)+range('radius','Angoli',0,60)+range('brightness','Luminosità',50,200)+
         '<div data-edit-only data-color-row><label data-color-label for="tapPage-color">Colore</label><input id="tapPage-color" data-control="color" type="color" aria-label="Colore elemento"><input data-hex="color" aria-label="Codice colore elemento" maxlength="7"><label data-background-label for="tapPage-background">Sfondo</label><input id="tapPage-background" data-control="background" type="color" aria-label="Colore sfondo pulsante"><input data-hex="background" aria-label="Codice colore sfondo pulsante" maxlength="7"><label data-align-label for="tapPage-align">Allinea</label><select id="tapPage-align" data-control="align" aria-label="Allineamento testo"><option value="left">Sinistra</option><option value="center">Centro</option><option value="right">Destra</option></select></div>'+
@@ -370,6 +422,8 @@
         '<span data-edit-only data-hint>Tocca un elemento · trascinalo o usa le frecce</span><span data-edit-only data-warning role="status" hidden></span><span data-status role="status" hidden></span>';
       overlay.appendChild(toolbar);
       toolbar.querySelectorAll('[data-select]').forEach(b=>b.onclick=()=>select(b.dataset.select));
+      toolbar.querySelector('[data-remove-element]').onclick=()=>setElementRemoved(selected,true);
+      toolbar.querySelector('[data-restore-element]').onclick=()=>setElementRemoved(selected,false);
       toolbar.querySelectorAll('[data-control]').forEach(control=>control.addEventListener('input',e=>{
         if(!baselines[selected]) return;
         const name=e.target.dataset.control,value=e.target.type==='range'?Number(e.target.value):e.target.value;
@@ -411,28 +465,37 @@
   function syncControls(force=false){
     if(!toolbar) return;
     const value=valueFor(selected)||{},isText=selected==='caption'||selected==='message';
-    toolbar.querySelectorAll('[data-select]').forEach(b=>{b.hidden=!baselines[b.dataset.select];b.setAttribute('aria-pressed',String(b.dataset.select===selected));});
+    toolbar.querySelectorAll('[data-select]').forEach(b=>{
+      b.hidden=!baselines[b.dataset.select];
+      b.dataset.removed=String(isRemoved(b.dataset.select));
+      b.setAttribute('aria-pressed',String(b.dataset.select===selected));
+    });
+    const removed=isRemoved(selected);
+    toolbar.querySelector('[data-remove-element]').hidden=removed;
+    toolbar.querySelector('[data-restore-element]').hidden=!removed;
+    toolbar.querySelector('[data-element-state]').textContent=removed?'Elemento rimosso dalla pagina':'Elemento presente';
+    toolbar.querySelector('[data-element-state]').style.color=removed?'#a12727':'#2e6656';
     const grouped=activity.value==='fumetti'&&(selected==='caption'||selected==='message');
     const shown={width:selected!=='stars'&&selected!=='credit'&&!(grouped&&selected==='message'),fontSize:selected!=='logo'&&!grouped,height:selected==='button',radius:selected==='button',brightness:selected==='stars'};
     for(const [name,show] of Object.entries(shown)){
-      toolbar.querySelector('[data-row="'+name+'"]').hidden=!show;
+      toolbar.querySelector('[data-row="'+name+'"]').hidden=!show || removed;
       const control=toolbar.querySelector('[data-control="'+name+'"]');control.value=Math.round(value[name]??control.min);
       const unit=name==='width'||name==='brightness'?'%':'px';
       toolbar.querySelector('[data-output="'+name+'"]').textContent=Math.round(value[name]??0)+unit;
       control.setAttribute('aria-label',({width:selected==='logo'?'Dimensione':'Larghezza',fontSize:'Dimensione',height:'Altezza',radius:'Angoli',brightness:'Luminosità'})[name]+' '+definitions[selected].label.toLowerCase());
     }
     toolbar.querySelector('[data-row="width"] label').textContent=grouped?'Dimensione blocco':selected==='logo'?'Dimensione':'Larghezza';
-    toolbar.querySelector('[data-position-row]').hidden=grouped&&selected==='message';
-    toolbar.querySelector('[data-text-row]').hidden=!(isText||selected==='button');
+    toolbar.querySelector('[data-position-row]').hidden=removed || (grouped&&selected==='message');
+    toolbar.querySelector('[data-text-row]').hidden=removed || !(isText||selected==='button');
     const text=toolbar.querySelector('[data-text]');if(force || text!==document.activeElement) text.value=value.text??'';
-    toolbar.querySelector('[data-color-row]').hidden=selected==='logo'||selected==='credit';
+    toolbar.querySelector('[data-color-row]').hidden=removed || selected==='logo'||selected==='credit';
     toolbar.querySelector('[data-control="color"]').value=value.color||'#ffffff';
     toolbar.querySelector('[data-control="background"]').value=value.background||'#b66c27';
     toolbar.querySelectorAll('[data-hex]').forEach(input=>{if(force || input!==document.activeElement) input.value=value[input.dataset.hex]||'#ffffff';});
     toolbar.querySelector('[data-control="align"]').value=['left','center','right'].includes(value.align)?value.align:'center';
     for(const selector of ['[data-background-label]','[data-control="background"]','[data-hex="background"]']) toolbar.querySelector(selector).hidden=selected!=='button';
     for(const selector of ['[data-align-label]','[data-control="align"]']) toolbar.querySelector(selector).hidden=!isText;
-    toolbar.querySelector('[data-surface-row]').hidden=selected!=='logo';
+    toolbar.querySelector('[data-surface-row]').hidden=removed || selected!=='logo';
     toolbar.querySelectorAll('[data-surface]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.surface===settings.surface)));
     toolbar.querySelectorAll('[data-move]').forEach(b=>b.setAttribute('aria-label','Sposta '+definitions[selected].label.toLowerCase()+' '+({left:'a sinistra',right:'a destra',up:'in alto',down:'in basso'})[b.dataset.move]));
     toolbar.querySelector('[data-reset]').setAttribute('aria-label','Ripristina '+definitions[selected].label.toLowerCase());
@@ -454,7 +517,7 @@
     doc.head.appendChild(style);
     doc.addEventListener('click',e=>{if(e.target.closest('a')) e.preventDefault();},true);
     for(const id of Object.keys(definitions)){
-      const node=nodeFor(id);if(!node || !baselines[id]) continue;
+      const node=nodeFor(id);if(!node || !baselines[id] || isRemoved(id)) continue;
       node.draggable=false;node.tabIndex=0;
       node.addEventListener('keydown',e=>{
         if(e.key==='Enter'||e.key===' '){e.preventDefault();select(id);}
@@ -553,11 +616,15 @@
     const doc=new DOMParser().parseFromString(html,'text/html');
     imported=true;logoDirty=false;elements={};settings={...defaults};
     importedLogoState=false;
-    try{const state=JSON.parse(doc.documentElement.dataset.tapManualSettings||'{}');if(state.logo){settings={...defaults,...state.logo};importedLogoState=true;}}catch{}
+    try{
+      const state=JSON.parse(doc.documentElement.dataset.tapManualSettings||'{}');
+      if(state.logo){settings={...defaults,...state.logo};importedLogoState=true;}
+      if(state.elements && typeof state.elements==='object') elements=JSON.parse(JSON.stringify(state.elements));
+    }catch{}
     try{const viewport=JSON.parse(doc.documentElement.dataset.tapManualViewport||'null');if(viewport?.width>=200 && viewport?.height>=200) referenceViewport=viewport;}catch{}
     if(!referenceViewport) referenceViewport={width:Math.max(200,Math.min(480,document.documentElement.clientWidth)),height:Math.max(568,Math.min(900,innerHeight))};
     // Keep the published inline styles as the new baseline, including earlier edits.
-    persist();openInlinePreview(html);
+    persist();openInlinePreview(rehydrateRemovedHtml(html));
   }
   window.TapManualLogoEditor=Object.freeze({
     enabled,transform,getSettings:()=>({...settings,elements:JSON.parse(JSON.stringify(elements)),viewport:referenceViewport && {...referenceViewport}}),
